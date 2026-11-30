@@ -244,13 +244,14 @@ body {
 .eyebrow,
 .card-kicker {
   margin: 0;
-  left: 20px;
+  left: 10px;
   color: var(--orange);
   font-family: 'DM Mono', monospace;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  
 }
 
 .eyebrow span {
@@ -702,7 +703,7 @@ h1 {
 
 .game-topbar {
   display: grid;
-  grid-template-columns: 1.9fr auto 1fr;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin-bottom: 1.5rem;
   left: 22%;
@@ -712,6 +713,7 @@ h1 {
 
 .game-topbar .eyebrow {
   justify-self: center;
+  padding-right: 1rem;
 }
 
 .back-button {
@@ -1802,4 +1804,441 @@ body {
 .difficulty-start-button:hover,
 .difficulty-start-button:focus-visible {
   background: #f1a064;
+}
+
+
+
+.lobby-code-card .card-kicker {
+  color: #a5a9c5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.lobby-code-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.lobby-code-copy:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(160, 145, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.lobby-code-copy strong {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 7px;
+  font-family: monospace;
+}
+
+.copy-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.lobby-code-copy.copied {
+  border-color: rgba(74, 222, 128, 0.5);
+}
+
+.lobby-code-copy.copied .copy-icon {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+}
+
+.lobby-copy-message {
+  min-height: 20px;
+  color: #9296ad;
+  font-size: 0.85rem;
+  transition: color 0.2s ease;
+}
+
+.lobby-copy-message.visible {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+
+.friends-page {
+  max-width: 900px;
+  width: calc(100% - 32px);
+  margin: 35px auto;
+  padding-bottom: 60px;
+  color: #f0f0f0;
+}
+
+/* Back button */
+.friends-back-button {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 28px;
+  padding: 8px 0;
+  transition: color 0.2s;
+}
+
+.friends-back-button:hover {
+  color: #ff914d;
+}
+
+/* Header */
+.friends-header {
+  margin-bottom: 30px;
+}
+
+.friends-header h1 {
+  font-size: 36px;
+  margin: 8px 0;
+  letter-spacing: -0.8px;
+}
+
+.friends-header p:last-child {
+  color: #aaa;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.friends-header .eyebrow {
+  color: #ff914d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* Sections */
+.friends-section {
+  background: #222;
+  border: 1px solid #3b3b3b;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+/* Section headings */
+.friends-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.friends-section-heading h2 {
+  margin: 6px 0 0;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.friends-section-heading .card-kicker {
+  color: #ff914d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* Count */
+.friends-count {
+  background: #333;
+  color: #ff914d;
+  border: 1px solid #484848;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Search */
+.friends-search-form {
+  display: flex;
+  gap: 12px;
+}
+
+.friends-search-form input {
+  flex: 1;
+  min-width: 0;
+  background: #181818;
+  border: 1px solid #414141;
+  border-radius: 9px;
+  padding: 13px 15px;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.friends-search-form input::placeholder {
+  color: #777;
+}
+
+.friends-search-form input:focus {
+  border-color: #ff914d;
+}
+
+.friends-search-form button,
+.friend-action-button {
+  background: #ff914d;
+  color: #181818;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 19px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.friends-search-form button:hover:not(:disabled),
+.friend-action-button:hover:not(:disabled) {
+  background: #ffa66f;
+  transform: translateY(-1px);
+}
+
+.friends-search-form button:disabled,
+.friend-action-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Lists */
+.friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: #2b2b2b;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.friend-row:hover {
+  background: #303030;
+  border-color: #505050;
+}
+
+/* Avatar */
+.friend-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #3a3a3a;
+  border: 1px solid #505050;
+  color: #ff914d;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+/* User information */
+.friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.friend-info strong {
+  color: #f0f0f0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.friend-info span,
+.friends-empty {
+  color: #aaa;
+  font-size: 13px;
+}
+
+/* Remove friend */
+.friend-remove-button {
+  background: #353535;
+  color: #ccc;
+  border: 1px solid #505050;
+  border-radius: 9px;
+  padding: 9px 15px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.friend-remove-button:hover:not(:disabled) {
+  background: #49302a;
+  border-color: #a45e40;
+  color: #ffad86;
+}
+
+.friend-remove-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty states */
+.friends-empty {
+  background: #2b2b2b;
+  border: 1px dashed #454545;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Messages */
+.friends-message {
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.friends-error {
+  background: #382727;
+  border: 1px solid #694040;
+  color: #ffaaaa;
+}
+
+.friends-success {
+  background: #26352b;
+  border: 1px solid #405b46;
+  color: #a8ddb2;
+}
+
+/* Mobile */
+@media (max-width: 550px) {
+  .friends-page {
+    margin-top: 20px;
+  }
+
+  .friends-header h1 {
+    font-size: 30px;
+  }
+
+  .friends-section {
+    padding: 19px 15px;
+  }
+
+  .friends-search-form {
+    flex-direction: column;
+  }
+
+  .friends-search-form button {
+    width: 100%;
+    padding: 13px;
+  }
+
+  .friend-row {
+    gap: 10px;
+    padding: 12px 9px;
+  }
+
+  .friend-avatar {
+    width: 39px;
+    height: 39px;
+    font-size: 15px;
+  }
+
+  .friend-action-button,
+  .friend-remove-button {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+}
+
+.friends-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+}
+
+.friends-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.friends-sidebar .friends-section {
+  margin-bottom: 0;
+}
+
+.friends-main-section {
+  min-height: 500px;
+  margin-bottom: 0;
+}
+
+.friends-main-section .friends-list {
+  margin-top: 5px;
+}
+
+@media (max-width: 750px) {
+  .friends-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .friends-main-section {
+    min-height: auto;
+  }
+}
+
+.friend-profile-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-profile-button .friend-info {
+  min-width: 0;
+}
+
+.friend-profile-button:hover .friend-info strong {
+  color: #b7c8ff;
+}
+
+.friend-profile-button .friend-info span {
+  transition: color 0.2s ease;
 }

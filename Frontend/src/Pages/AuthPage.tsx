@@ -38,14 +38,16 @@ function AuthPage({ mode, onNavigate }: AuthPageProps) {
       }
 
       const user = (await response.json()) as {
-        id: number
-        username: string
-        createdAt: string
-      }
+      id: number
+      username: string
+      createdAt: string
+      token: string
+    }
 
       localStorage.setItem("characterQuizUserId" , String(user.id))
       localStorage.setItem("characterQuizUsername" , user.username)
       localStorage.setItem("characterQuizUserCreatedAt" , user.createdAt)
+      localStorage.setItem("jwtToken", user.token)
       window.dispatchEvent(new Event('characterQuiz-auth-changed'))
 
       setMessage(isLogin ? 'Welcome back! You are now logged in.' : 'Account created successfully.')

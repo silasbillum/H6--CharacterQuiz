@@ -5,8 +5,9 @@ import SoloGame, { type Difficulty} from './Pages/SoloGame'
 import Navbar from './Components/Navbar'
 import UserPage from './Pages/UserPage'
 import SoloLeaderboard from './Pages/SoloLeaderboard'
+import FriendsPage from './Pages/FriendsPage'
 
-type Screen = 'home' | 'solo' | 'lobby' | 'login' | 'register' | 'profile' | 'leaderboard'
+type Screen = 'home' | 'solo' | 'lobby' | 'login' | 'register' | 'profile' | 'leaderboard' | 'friends'
 
 // The app keeps the navigation state in one place instead of adding a routing
 // package for only a few screens. Login and register use real browser paths so
@@ -19,8 +20,9 @@ const getScreen = (): Screen => {
   // path falls back to the home screen rather than rendering a blank page.
   if (path === '/login') return 'login'
   if (path === '/register') return 'register'
-  if (path === '/profile') return 'profile'
+  if (path === '/profile' || path.startsWith('/profile/')) { return 'profile' }  
   if (path === '/leaderboard') return 'leaderboard'
+  if (path === '/friends') return 'friends'
   return 'home'
 }
 
@@ -85,7 +87,13 @@ function App() {
   // state inside the page prevents the home screen from becoming responsible
   // for polling and game-session details.
   if (screen === 'lobby') {
-    return <MultiplayerLobby onBack={() => changeScreen('home')} onNavigate={navigate} />
+    return (
+      <MultiplayerLobby
+        onBack={() => changeScreen('home')}
+        onNavigate={navigate}
+        
+      />
+    )
   }
 
   if (screen === 'leaderboard') {
@@ -93,11 +101,29 @@ function App() {
   }
 
   if (screen === 'profile') {
+  const pathParts = window.location.pathname.split('/')
+  const profileUserId = pathParts.length > 2
+    ? Number(pathParts[2])
+    : undefined
+
   return (
     <UserPage
-      onBack={() => changeScreen('home')}
+      onBack={() => navigate('/')}
       onNavigate={navigate}
+      profileUserId={profileUserId}
     />
+  )
+}
+
+if (screen === 'friends') {
+  return (
+    <>
+      <Navbar onNavigate={navigate} />
+      <FriendsPage
+        onBack={() => navigate('/')}
+        onNavigate={navigate}
+      />
+    </>
   )
 }
 
@@ -108,7 +134,7 @@ function App() {
       <Navbar onNavigate={navigate} />
       <main className="game">
         <header className="game-header">
-          <p className="eyebrow">Character quiz <span aria-hidden="true">✦</span></p>
+          <p className="eyebrow">Character quiz </p>
           <h1 >How do you want to play?</h1>
           <p className="intro">Challenge yourself or invite your friends for a battle of character knowledge.</p>
         </header>
@@ -204,6 +230,8 @@ function App() {
             </section>
           </div>
         )}
+
+        
 
         <p className="footer-note">Pick a mode to get started</p>
       </main>

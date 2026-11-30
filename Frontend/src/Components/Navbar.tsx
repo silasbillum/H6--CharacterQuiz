@@ -25,6 +25,7 @@ const logout = () => {
   localStorage.removeItem("characterQuizUserId")
   localStorage.removeItem("characterQuizUsername")
   localStorage.removeItem("characterQuizUserCreatedAt")
+  localStorage.removeItem('jwtToken')
 
   setUsername(null)
   window.dispatchEvent(new Event('characterQuiz-auth-changed'))
@@ -34,7 +35,7 @@ const logout = () => {
   return (
     <nav className="navbar nav-links " aria-label="Main navigation">
       <button className="brand" type="button" onClick={() => onNavigate('/')}>
-        <span className="brand-mark" aria-hidden="true">✦</span>
+        <span className="brand-mark" aria-hidden="true"></span>
         Character Quiz
           </button>
           <button
@@ -44,6 +45,17 @@ const logout = () => {
             >
               Leaderboard
             </button>
+
+            {username && (
+            <button
+              className="nav-action"
+              type="button"
+              onClick={() => onNavigate('/friends')}
+            >
+              Friends
+            </button>
+          )}
+
           <div className="nav-links">
             {username ? (
               <>

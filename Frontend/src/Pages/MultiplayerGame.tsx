@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Navbar from '../Components/Navbar'
 import { API_URL } from '../config'
+import type { Difficulty } from './SoloGame'
 
 type MultiplayerGameProps = {
   lobbyCode: string
+  difficulty: Difficulty
   playerId: string
   players: MultiplayerPlayer[]
   currentQuestion: Character | null
@@ -32,6 +34,7 @@ type MultiplayerPlayer = {
 type MultiplayerLobby = {
   roundRevealed: boolean
   code: string
+  difficulty: Difficulty
   started: boolean
   gameOver: boolean
   startedAt: string
@@ -55,6 +58,7 @@ const LOBBY_API_URL = `${API_URL}/api/lobby`
 
 function MultiplayerGame({
   lobbyCode,
+  difficulty,
   playerId,
   players,
   currentQuestion,
@@ -107,7 +111,7 @@ useEffect(() => {
     try {
 
       const payload = {
-  difficulty: 'Normal',
+  difficulty,
   startedAt,
   endedAt: new Date().toISOString(),
   players: sortedPlayers.map((player, index) => ({
@@ -259,6 +263,25 @@ if (!response.ok) {
   }
 }
 
+  const leaveGame = async () => {
+  try {
+    const response = await fetch(`${LOBBY_API_URL}/${lobbyCode}/players/${playerId}`, {
+      method: 'DELETE',
+    })
+
+    if (!response.ok) {
+      throw new Error('Could not leave the game.')
+    }
+    onNavigate('/')
+  } catch (requestError) {
+    setError(
+      requestError instanceof Error
+        ? requestError.message
+        : 'Could not leave the game.',
+    )
+  }
+}
+
   const submitAnswer = async (
   event?: FormEvent<HTMLFormElement>,
   selectedAnswer?: string,
@@ -318,34 +341,50 @@ if (!response.ok) {
     const sortedPlayers = [...players].sort((a, b) => b.score - a.score)
 
     const nextRound = async () => {
+  try {
+    setError('')
+
     const response = await fetch(
       `${LOBBY_API_URL}/${lobbyCode}/players/${playerId}/next`,
       { method: 'POST' },
     )
 
     if (!response.ok) {
-      throw new Error('Could not continue.')
+      const message = await response.text()
+      throw new Error(
+        `Could not continue (${response.status}): ${message}`,
+      )
     }
 
     const nextLobby = (await response.json()) as MultiplayerLobby
+
     onLobbyUpdate(nextLobby)
     setCharacter(nextLobby.currentQuestion)
     setRoundRevealed(nextLobby.roundRevealed)
-    setCharacter(nextLobby.currentQuestion)
     setFeedback('')
     setAnswer('')
     setSuggestions([])
     setIsGameOver(nextLobby.gameOver)
     setSecondsLeft(30)
+  } catch (requestError) {
+    setError(
+      requestError instanceof Error
+        ? requestError.message
+        : 'Could not continue.',
+    )
   }
-
+}
   return (
     <>
       <Navbar onNavigate={onNavigate} />
       <main className="game game-screen multiplayer-game-screen">
         <header className="game-topbar">
-          <button className="back-button" type="button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Lobby
+          <button
+            className="back-button"
+            type="button"
+            onClick={() => void leaveGame()}
+          >
+            <span aria-hidden="true">←</span> Leave game
           </button>
           <p className="eyebrow">Multiplayer <span aria-hidden="true">✦</span></p>
           <span className="score-pill">Time <strong>{secondsLeft}s</strong></span>
@@ -481,22 +520,26 @@ if (!response.ok) {
                 </div>
 
                 <div className="game-over-actions">
+                 <div className="game-over-actions">
                   {currentPlayer?.isHost ? (
                     <button
                       type="button"
                       className="game-over-button retry-button"
                       onClick={() => void restartGame()}
                     >
-                      Retry
+                      Play again
                     </button>
                   ) : (
-                    <p>Waiting for the host to restart the game.</p>
+                    <p>Waiting for the host...</p>
                   )}
+
+                  
+                </div>
 
                   <button
                     type="button"
                     className="game-over-button stop-button"
-                    onClick={() => onNavigate('/')}
+                    onClick={() => void leaveGame()}
                   >
                     Leave game
                   </button>
@@ -536,7 +579,15 @@ if (!response.ok) {
                 </div>
               ) : (
                 <p>Waiting for the host...</p>
+                
               )}
+              <button
+                className="back-button"
+                type="button"
+                onClick={() => void leaveGame()}
+              >
+                <span aria-hidden="true">←</span> Leave game
+              </button>
             </section>
           </div>
         )}

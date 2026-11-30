@@ -16,6 +16,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Game> Game => Set<Game>();
     public DbSet<GamePlayer> GamePlayers => Set<GamePlayer>();
     public DbSet<CharacterStats> CharacterStats => Set<CharacterStats>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +76,34 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(stats => stats.ShowName)
                 .HasMaxLength(200)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity<Friendship>(entity =>
+        {
+            entity.HasKey(friendship => friendship.Id);
+
+            // The user who sent the request
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(friendship => friendship.SenderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // The user who received the request
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(friendship => friendship.ReceiverId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Prevent duplicate requests in the same direction
+            entity.HasIndex(friendship => new
+            {
+                friendship.SenderId,
+                friendship.ReceiverId
+            }).IsUnique();
+
+            entity.Property(friendship => friendship.Status)
+                .HasMaxLength(20)
                 .IsRequired();
         });
     }

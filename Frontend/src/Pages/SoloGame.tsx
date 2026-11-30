@@ -350,10 +350,10 @@ function SoloGame({ onBack, onNavigate, difficulty }: SoloGameProps) {
           <button className="back-button" type="button" onClick={onBack}>
             <span aria-hidden="true">←</span> Back
           </button>
-          <p className="eyebrow">Solo play <span aria-hidden="true">✦</span></p>
+          <p className="eyebrow">Solo play </p>
           <span className="score-pill">
-          Time <strong>{secondsLeft}s</strong> · Score <strong>{score}</strong> · Streak{' '}
-          <strong>{streak}</strong> · Best <strong>{streak}</strong>
+          Time <strong>{secondsLeft}s</strong> · Score <strong>{score}</strong> · Streak{' '}  <strong>{streak}</strong> · Best <strong>{streak}</strong>
+         
         </span>
         </header>
 

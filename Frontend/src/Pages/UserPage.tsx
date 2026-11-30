@@ -1,10 +1,12 @@
-import {useEffect, useState } from "react"
+
+import { useEffect, useState } from "react"
 import Navbar from "../Components/Navbar"
 import { API_URL } from '../config'
 
 type UserPageProps = {
-    onBack: () => void
+  onBack: () => void
   onNavigate: (path: string) => void
+  profileUserId?: number
 }
 
 type RecentGame = {
@@ -38,29 +40,32 @@ type UserProfile = {
   multiplayerWinPercentage: number
 }
 
-function UserPage({ onBack, onNavigate }: UserPageProps) {
+function UserPage({ onBack, onNavigate, profileUserId }: UserPageProps) {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const storedUserId = localStorage.getItem('characterQuizUserId')
+    const userId = profileUserId ?? Number(storedUserId)
 
-    if (!storedUserId) {
+    if (!userId || Number.isNaN(userId)) {
       setError('Log in to view your player profile.')
       setIsLoading(false)
       return
     }
 
     const loadProfile = async () => {
+      setIsLoading(true)
+      setError('')
+      setProfile(null)
+
       try {
-        const response = await fetch(
-             `${API_URL}/api/profile/${storedUserId}`,
-        )
+        const response = await fetch(`${API_URL}/api/profile/${userId}`)
 
         if (!response.ok) {
           throw new Error(
-            await response.text() || 'Could not load your profile.',
+            await response.text() || 'Could not load this profile.',
           )
         }
 
@@ -69,7 +74,7 @@ function UserPage({ onBack, onNavigate }: UserPageProps) {
         setError(
           requestError instanceof Error
             ? requestError.message
-            : 'Could not load your profile.',
+            : 'Could not load this profile.',
         )
       } finally {
         setIsLoading(false)
@@ -77,7 +82,7 @@ function UserPage({ onBack, onNavigate }: UserPageProps) {
     }
 
     void loadProfile()
-  }, [])
+  }, [profileUserId])
 
   const formatDate = (value: string) =>
     new Date(value).toLocaleDateString(undefined, {
@@ -115,73 +120,71 @@ function UserPage({ onBack, onNavigate }: UserPageProps) {
             </section>
 
             <section className="profile-mode-section" aria-labelledby="solo-stats-title">
-  <h2 id="solo-stats-title">Solo</h2>
+              <h2 id="solo-stats-title">Solo</h2>
 
-  <div className="profile-stats">
-    <article>
-      <strong>{profile.soloGames}</strong>
-      <span>Games played</span>
-    </article>
+              <div className="profile-stats">
+                <article>
+                  <strong>{profile.soloGames}</strong>
+                  <span>Games played</span>
+                </article>
 
-    <article>
-      <strong>{profile.bestSoloPoints}</strong>
-      <span>Best score</span>
-    </article>
+                <article>
+                  <strong>{profile.bestSoloPoints}</strong>
+                  <span>Best score</span>
+                </article>
 
-    <article>
-      <strong>{profile.soloCorrectGuesses}</strong>
-      <span>Correct guesses</span>
-    </article>
+                <article>
+                  <strong>{profile.soloCorrectGuesses}</strong>
+                  <span>Correct guesses</span>
+                </article>
 
-    <article>
-      <strong>{profile.soloBestStreak}</strong>
-      <span>Best streak</span>
-    </article>
+                <article>
+                  <strong>{profile.soloBestStreak}</strong>
+                  <span>Best streak</span>
+                </article>
 
-    <article>
-      <strong>{profile.soloCorrectPercentage}%</strong>
-      <span>Accuracy</span>
-    </article>
-  </div>
-</section>
+                <article>
+                  <strong>{profile.soloCorrectPercentage}%</strong>
+                  <span>Accuracy</span>
+                </article>
+              </div>
+            </section>
 
             <section className="profile-mode-section" aria-labelledby="multiplayer-stats-title">
-  <h2 id="multiplayer-stats-title">Multiplayer</h2>
+              <h2 id="multiplayer-stats-title">Multiplayer</h2>
 
-  <div className="profile-stats">
-    <article>
-      <strong>{profile.multiplayerGames}</strong>
-      <span>Games played</span>
-    </article>
+              <div className="profile-stats">
+                <article>
+                  <strong>{profile.multiplayerGames}</strong>
+                  <span>Games played</span>
+                </article>
 
-    <article>
-      <strong>{profile.bestMultiplayerPoints}</strong>
-      <span>Best score</span>
-    </article>
+                <article>
+                  <strong>{profile.bestMultiplayerPoints}</strong>
+                  <span>Best score</span>
+                </article>
 
-    <article>
-      <strong>{profile.multiplayerCorrectGuesses}</strong>
-      <span>Correct guesses</span>
-    </article>
+                <article>
+                  <strong>{profile.multiplayerCorrectGuesses}</strong>
+                  <span>Correct guesses</span>
+                </article>
 
-    <article>
-      <strong>{profile.multiplayerBestStreak}</strong>
-      <span>Best streak</span>
-    </article>
+                <article>
+                  <strong>{profile.multiplayerBestStreak}</strong>
+                  <span>Best streak</span>
+                </article>
 
-    <article>
-      <strong>{profile.multiplayerCorrectPercentage}%</strong>
-      <span>Accuracy</span>
-    </article>
-  </div>
+                <article>
+                  <strong>{profile.multiplayerCorrectPercentage}%</strong>
+                  <span>Accuracy</span>
+                </article>
+              </div>
 
-  <article className="profile-win-rate">
-    <strong>{profile.multiplayerWinPercentage}%</strong>
-    <span>Win rate</span>
-  </article>
-</section>
-
-              
+              <article className="profile-win-rate">
+                <strong>{profile.multiplayerWinPercentage}%</strong>
+                <span>Win rate</span>
+              </article>
+            </section>
 
             <section className="profile-history">
               <p className="card-kicker">Recent activity</p>

@@ -5,7 +5,7 @@ namespace api.Controllers;
 
 [ApiController]
 [Route("api/profile")]
-public class ProfileController(GameService gameService) : ControllerBase
+public class ProfileController(ProfileService gameService) : ControllerBase
 {
     [HttpGet("{userId}")]
     public async Task<IActionResult> GetProfile(int userId)

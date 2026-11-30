@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import MultiplayerGame from './MultiplayerGame'
 import Navbar from '../Components/Navbar'
 import { API_URL } from '../config'
+import type { Difficulty } from './SoloGame'
 
 type MultiplayerLobbyProps = {
   onBack: () => void
@@ -23,8 +24,10 @@ type LobbyPlayer = {
 
 type Lobby = {
   code: string
+  difficulty: Difficulty
   started: boolean
   gameOver: boolean
+  roundRevealed: boolean
   startedAt: string
   currentQuestion: {
     characterName: string
@@ -46,6 +49,9 @@ function MultiplayerLobby({ onBack, onNavigate }: MultiplayerLobbyProps) {
   const [playerId, setPlayerId] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('Normal')
+  const [difficultyModalOpen, setDifficultyModalOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   const [playerName] = useState(() => {
   const username = localStorage.getItem('characterQuizUsername')?.trim()
@@ -80,11 +86,12 @@ function MultiplayerLobby({ onBack, onNavigate }: MultiplayerLobbyProps) {
       const response = await fetch(LOBBY_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerName, userId }),
+        body: JSON.stringify({ playerName, userId, difficulty: selectedDifficulty }),
       })
       const nextLobby = await updateLobby(response)
       const currentPlayer = nextLobby.players[0]
       setPlayerId(currentPlayer.id)
+      setDifficultyModalOpen(false)
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not create lobby.')
     } finally {
@@ -170,10 +177,36 @@ function MultiplayerLobby({ onBack, onNavigate }: MultiplayerLobbyProps) {
     }
   }
 
+  const copyLobbyCode = async () => {
+  if (!lobby) return
+
+  try {
+    await navigator.clipboard.writeText(lobby.code)
+    setCopied(true)
+    setError('')
+
+    window.setTimeout(() => {
+      setCopied(false)
+    }, 2000)
+  } catch {
+    setCopied(false)
+    setError('Could not copy lobby code.')
+  }
+}
+
+    const allPlayersReady =
+    lobby !== null &&
+    lobby.players.length >= 2 &&
+    lobby.players.every((player) => player.isReady)
+
+    const readyCount =
+    lobby?.players.filter((player) => player.isReady).length ?? 0
+
   if (lobby?.started) {
     return (
       <MultiplayerGame
         lobbyCode={lobby.code}
+        difficulty={lobby.difficulty}
         playerId={playerId}
         players={lobby.players}
         currentQuestion={lobby.currentQuestion}
@@ -206,10 +239,15 @@ function MultiplayerLobby({ onBack, onNavigate }: MultiplayerLobbyProps) {
           Share the lobby code with your friends, ready up, and start the match
           when everyone is here.
         </p>
+        {lobby && (
+        <p className="lobby-status">
+          Difficulty: <strong>{lobby.difficulty}</strong>
+        </p>
+      )}
 
         {!lobby ? (
           <div className="lobby-actions">
-            <button className="primary-button lobby-create-button" type="button" onClick={() => void createLobby()} disabled={isLoading}>
+            <button className="primary-button lobby-create-button" type="button" onClick={() => void setDifficultyModalOpen(true)} disabled={isLoading}>
               {isLoading ? 'Creating...' : 'Create lobby'}
             </button>
             <div className="lobby-divider"><span>or join one</span></div>
@@ -238,47 +276,154 @@ function MultiplayerLobby({ onBack, onNavigate }: MultiplayerLobbyProps) {
         ) : (
           <div className="active-lobby">
             <div className="lobby-code-card">
-              <span className="card-kicker">Share this code</span>
+            <span className="card-kicker">INVITE YOUR FRIENDS</span>
+
+            <button
+              className={`lobby-code-copy ${copied ? 'copied' : ''}`}
+              type="button"
+              onClick={() => void copyLobbyCode()}
+              title="Copy lobby code"
+            >
               <strong>{lobby.code}</strong>
-              <span>Your friends can use this code to join.</span>
-            </div>
+
+              {copied ? (
+                <span className="copy-icon">✓</span>
+              ) : (
+                <span className="copy-icon">▢</span>
+              )}
+            </button>
+
+            <span className={`lobby-copy-message ${copied ? 'visible' : ''}`} role="status">
+              {copied ? 'Copied to clipboard!' : 'Click the code to copy it'}
+            </span>
+          </div>
 
             <div className="player-list">
-              <div className="player-list-heading">
-                <h2>Players</h2>
-                <span>{lobby.players.length}/4</span>
-              </div>
-              <ul>
-                {lobby.players.map((player) => (
-                  <li key={player.id}>
-                    <span>{player.name}{player.isHost && <small>Host</small>}</span>
-                    <strong className={player.isReady ? 'ready-label' : ''}>
-                      {player.isReady ? 'Ready' : 'Not ready'}
-                    </strong>
-                  </li>
-                ))}
-              </ul>
+            <div className="player-list-heading">
+              <h2>Players</h2>
+              <span>{lobby.players.length}/4</span>
             </div>
 
-            <button className="primary-button lobby-ready-button" type="button" onClick={() => void toggleReady()}>
-              {lobby.players.find((player) => player.id === playerId)?.isReady ? 'Not ready' : 'Ready up'}
-            </button>
+            <ul>
+              {lobby.players.map((player) => (
+                <li key={player.id}>
+                  <span>
+                    {player.name}
+                    {player.isHost && <small>Host</small>}
+                  </span>
+
+                  <strong className={player.isReady ? 'ready-label' : 'not-ready-label'}>
+                    {player.isReady ? '✓ Ready' : 'Not ready'}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => void toggleReady()}
+            disabled={isLoading}
+          >
+            {lobby.players.find((player) => player.id === playerId)?.isReady
+              ? 'Not ready'
+              : 'Ready up'}
+          </button>
+
             {lobby.players.find((player) => player.id === playerId)?.isHost ? (
-              <button
-                className="secondary-button lobby-start-button"
-                type="button"
-                onClick={() => void startGame()}
-                disabled={isLoading || lobby.players.length < 2}
-              >
-                {isLoading ? 'Starting...' : 'Start game'}
-              </button>
-            ) : (
-              <p className="lobby-status">Waiting for the host to start the game...</p>
-            )}
-            {error && <p className="form-message error-message" role="alert">{error}</p>}
+            <button
+              className="secondary-button lobby-start-button"
+              type="button"
+              onClick={() => void startGame()}
+              disabled={isLoading || !allPlayersReady}
+            >
+              {isLoading
+                ? 'Starting...'
+                : allPlayersReady
+                  ? 'Start game'
+                  : `Waiting for players (${readyCount}/${lobby.players.length})`}
+            </button>
+          ) : (
+            <p className="lobby-status">
+              Waiting for the host to start the game...
+            </p>
+          )}
+            
           </div>
         )}
       </section>
+
+      {difficultyModalOpen && !lobby && (
+  <div
+    className="difficulty-modal-backdrop"
+    role="presentation"
+    onClick={() => setDifficultyModalOpen(false)}
+  >
+    <section
+      className="difficulty-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="multiplayer-difficulty-modal-title"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <button
+        className="difficulty-modal-close"
+        type="button"
+        aria-label="Close difficulty selection"
+        onClick={() => setDifficultyModalOpen(false)}
+      >
+        ×
+      </button>
+
+      <p className="card-kicker">Create a lobby</p>
+
+      <h2 id="multiplayer-difficulty-modal-title">
+        Choose your difficulty
+      </h2>
+
+      <p>
+        Your choice determines the character difficulty for everyone in the match.
+      </p>
+
+      <label
+        className="difficulty-modal-label"
+        htmlFor="multiplayer-difficulty"
+      >
+        Difficulty
+      </label>
+
+      <select
+        id="multiplayer-difficulty"
+        className="difficulty-modal-select"
+        value={selectedDifficulty}
+        onChange={(event) =>
+          setSelectedDifficulty(event.target.value as Difficulty)
+        }
+      >
+        <option value="Easy">Easy</option>
+        <option value="Normal">Normal</option>
+        <option value="Hard">Hard</option>
+      </select>
+
+      <button
+        className="difficulty-start-button"
+        type="button"
+        onClick={() => void createLobby()}
+        disabled={isLoading}
+      >
+        {isLoading ? 'Creating lobby...' : 'Create lobby'}
+      </button>
+
+      {error && (
+        <p className="form-message error-message" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  </div>
+)}
+
       </main>
     </>
   )

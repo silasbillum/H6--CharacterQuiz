@@ -1,5 +1,6 @@
 using api.Services;
 using Microsoft.AspNetCore.Mvc;
+using api.Models.Multiplayer;
 
 namespace api.Controllers;
 
@@ -15,8 +16,14 @@ public class LobbyController(LobbyService lobbyService) : ControllerBase
             return BadRequest("Player name is required.");
         }
 
+        if (request.Difficulty is not ("Easy" or "Normal" or "Hard"))
+        {
+            return BadRequest("Difficulty must be Easy, Normal, or Hard.");
+        }
+
         return Ok(lobbyService.CreateLobby(request.PlayerName.Trim(),
-         request.UserId));
+         request.UserId,
+         request.Difficulty));
     }
 
     [HttpPost("{code}/join")]
@@ -53,18 +60,18 @@ public class LobbyController(LobbyService lobbyService) : ControllerBase
     }
 
     [HttpPut("{code}/start")]
-    public ActionResult<LobbySnapshot> Start(string code, PlayerRequest request)
+    public async Task<ActionResult<LobbySnapshot>> Start(string code, PlayerRequest request)
     {
-        var lobby = lobbyService.StartGame(code, request.PlayerId);
+        var lobby = await lobbyService.StartGameAsync(code, request.PlayerId);
         return lobby is null
             ? BadRequest("Only the host can start a lobby with at least two players.")
             : Ok(lobby);
     }
 
     [HttpPut("{code}/restart")]
-    public ActionResult<LobbySnapshot> Restart(string code, PlayerRequest request)
+    public async Task<ActionResult<LobbySnapshot>> Restart(string code, PlayerRequest request)
     {
-        var lobby = lobbyService.RestartGame(code, request.PlayerId);
+        var lobby = await lobbyService.RestartGameAsync(code, request.PlayerId);
 
         return lobby is null
             ? BadRequest("Only the host can restart a finished game.")
@@ -82,13 +89,23 @@ public class LobbyController(LobbyService lobbyService) : ControllerBase
     }
 
     [HttpPost("{code}/players/{playerId}/next")]
-    public ActionResult<LobbySnapshot> NextRound(string code, string playerId)
+    public async Task<ActionResult<LobbySnapshot>> NextRound(string code, string playerId)
     {
-        var lobby = lobbyService.NextRound(code, playerId);
+        var lobby = await lobbyService.NextRoundAsync(code, playerId);
         return lobby is null ? NotFound("Lobby or player not found.") : Ok(lobby);
     }
 
-    public sealed record LobbyRequest(string PlayerName, int? UserId);
+    [HttpDelete("{code}/players/{playerId}")]
+    public IActionResult Leave(string code, string playerId)
+    {
+        var success = lobbyService.LeaveLobby(code, playerId);
+
+        return success
+            ? NoContent()
+            : NotFound("Lobby or player not found.");
+    }
+
+    public sealed record LobbyRequest(string PlayerName, int? UserId, string Difficulty = "Normal");
     public sealed record ReadyRequest(bool IsReady);
     public sealed record PlayerRequest(string PlayerId);
     public sealed record AnswerRequest(string Answer);
