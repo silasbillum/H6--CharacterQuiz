@@ -1,6 +1,5 @@
 
-// This is the common shape returned to the frontend for random questions and
-// search results, so both game modes can use the same response type.
+
 public class Character
 {
     public int Id { get; set; }

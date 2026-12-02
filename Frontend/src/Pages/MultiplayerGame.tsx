@@ -66,11 +66,8 @@ function MultiplayerGame({
   startedAt,
   gameOver,
   onLobbyUpdate,
-  onBack,
   onNavigate,
 }: MultiplayerGameProps) {
-  // The server owns the shared question, scores, and timer. This page displays
-  // that state and submits only the current player's answer.
   const [character, setCharacter] = useState<Character | null>(currentQuestion)
   const [answer, setAnswer] = useState('')
   const [suggestions, setSuggestions] = useState<Character[]>([])

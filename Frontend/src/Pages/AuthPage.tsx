@@ -8,8 +8,6 @@ type AuthPageProps = {
 }
 
 function AuthPage({ mode, onNavigate }: AuthPageProps) {
-  // Both account pages use the same form. The mode only changes the text and
-  // which API endpoint receives the request.
   const isLogin = mode === 'login'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -24,8 +22,7 @@ function AuthPage({ mode, onNavigate }: AuthPageProps) {
     setIsSubmitting(true)
 
     try {
-      // The API intentionally uses query parameters for these existing auth
-      // endpoints; encode both values so special characters remain intact.
+     
       const endpoint = isLogin ? 'login' : 'register'
       const response = await fetch(
         `${API_URL}/api/user/${endpoint}?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,

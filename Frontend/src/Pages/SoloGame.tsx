@@ -54,8 +54,6 @@ function calculatePoints(
 
 
 function SoloGame({ onBack, onNavigate, difficulty }: SoloGameProps) {
-  // Solo play keeps its own question and streak because it does not need to
-  // coordinate state with another browser.
   const [answer, setAnswer] = useState('')
   const [character, setCharacter] = useState<Character | null>(null)
   const [isLoading, setIsLoading] = useState(true)
